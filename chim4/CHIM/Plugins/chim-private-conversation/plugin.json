@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Dwemer-Dynamics/CHIM/dev/client/docs/plugins/plugin.schema.json",
+  "id": "chim-private-conversation",
+  "name": "Private Conversation",
+  "version": "0.1.25",
+  "description": "PRE-ALPHA port of Private Conversation (PCV): stage a pair, group, free or solo scene that starts on your next ordinary line, with the cast, audience and actions kept inside the scene.",
+  "authors": [{"name": "Francisco", "url": "https://github.com/Francisco-boop-001"}],
+  "homepage": "https://github.com/Francisco-boop-001/CHIM-PrivateConversation",
+
+  "api": "^1.0",
+  "suggests": {"mind-poisoning": "^0.1"},
+
+  "entry": "ChimPrivateConversation\\PrivateConversationPlugin",
+  "autoload": {"psr-4": {"ChimPrivateConversation\\": "src/"}},
+
+  "hooks": [
+    "dialogue.request.received",
+    "dialogue.context.sections",
+    "dialogue.unprompted.decide",
+    "dialogue.line.spoken",
+    "dialogue.reply.completed"
+  ],
+
+  "settings": {
+    "show_notices": {
+      "type": "boolean",
+      "default": true,
+      "label": "Show In-Game Notices",
+      "description": "Show a HUD line when a scene starts, ends, or a line is refused because the scene cannot continue safely.",
+      "group": "In Game"
+    }
+  },
+
+  "page": {"title": "Private Conversation", "url": "web/index.php", "icon": "💬"},
+  "ingame_page": "ingame/index.html"
+}

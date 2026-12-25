@@ -108,6 +108,15 @@ An unguarded 0.1.19 copy can remain preferred and make a newer guarded copy defe
 
 Before switching installation routes, back up the server and quiesce old requests. Disabling a game-carried package stops discovery but does not uninstall its server copy; remove it through the server route too. Removing PCV or Mind Poisoning does not undo opinion values already stored by Mind Poisoning.
 
+### CHIM
+
+Everything above is for CHIM (Legacy). For CHIM (4.0.0 Beta), an optional PRE-ALPHA port lives in [`chim4/`](chim4/CHIM/Plugins/chim-private-conversation/README.md); the CHIM (Legacy) files are unchanged.
+
+- **CHIM:** no release ships the CHIM build yet; the downloads above are all CHIM (Legacy). Download this repository (**Code > Download ZIP**), then install the `chim4/` folder from it as one MO2 or Vortex mod, so `CHIM/Plugins/chim-private-conversation/` lands under `Data/`. CHIM uploads and enables it when the game connects. Open it from **CHIM menu > Plugins** or **Server Plugins**. Until a release ships the CHIM build, Server Plugins may show the latest CHIM (Legacy) release as this plugin's update; ignore it and keep installing from `chim4/`.
+- **CHIM (Legacy):** use the routes above, unchanged.
+
+The port's README lists what is not ported yet.
+
 ## Optional Mind Poisoning integration
 
 PCV’s scene direction and routing work without Mind Poisoning. Install Mind Poisoning separately using the instructions in the [Mind Poisoning repository](https://github.com/Francisco-boop-001/CHIM-MindPoisoning). The optional integration checks the loaded API capabilities: reflection API v1 supports evaluation, while reply API v2 enables full-reply handling and v1 remains the fallback. These are source/API compatibility details, not a hard Mind Poisoning version requirement for PCV scenes. Mind Poisoning owns evaluation and persistence. In Pair, Mind Poisoning may assess B’s view of a named subject C from what A says to B. In Solo, an opinion subject may be a third catalog NPC who was not selected or nearby; Mind Poisoning must recognize an unambiguous catalog name or alias in the emitted reflection and accept its evidence. A requested topic does not force an opinion, affinity, quest, or world outcome. Zero change is a valid result. Check PCV routing/acknowledgement records and Mind Poisoning evaluation records separately.
