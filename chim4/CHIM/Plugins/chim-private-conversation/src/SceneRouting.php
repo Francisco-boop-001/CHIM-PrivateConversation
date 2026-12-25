@@ -62,13 +62,9 @@ final class SceneRouting
      */
     public function onRequest(DialogueRequestPayload $request): DialogueRequestPayload
     {
-        $state = $this->store->read();
+        $state = $read = $this->store->read();
         if ($state['pending'] === null && $state['active'] === null) {
             return $request;
-        }
-        // The player speaks again, so the last reflection reply is over.
-        if (($state['active']['mode'] ?? null) === 'solo') {
-            $this->reflection->flush('next_line');
         }
         $now = time();
         $input = $request->input;
@@ -77,13 +73,24 @@ final class SceneRouting
         $inputMode = $dialogue['input_mode'] ?? null;
         $ordinary = in_array($inputMode, ['standard', 'voice'], true) && !array_key_exists('compliance', $dialogue);
         $command = $ordinary ? SceneText::command($request->text()) : null;
+        // Another plugin dropped this line: no NPC answers it, so the scene does not move. "end scene" still ends it.
+        if ($request->skipReason !== null) {
+            return ($command['command'] ?? null) === 'end' ? $this->endFromGame($request, 'Private Conversation scene ended.') : $request;
+        }
+        // The player speaks again, so the last reflection reply is over.
+        if (($state['active']['mode'] ?? null) === 'solo') {
+            $this->reflection->flush('next_line');
+        }
 
         // A wrap-up closes its own exchange; the next exchange finds the scene off. An "end scene" right after it
         // still ends the scene, so the command never reaches an NPC as dialogue.
         $active = $state['active'];
         if ($active !== null && is_array($active['closing'] ?? null) && ($active['closing']['chain_id'] ?? '') !== $chain) {
             $state['active'] = $active = null;
-            $this->save($state);
+            if (!$this->save($state, $read)) {
+                return $request;
+            }
+            $read = $state;
             if ($state['pending'] === null && ($command['command'] ?? null) !== 'end') {
                 return $request;
             }
@@ -98,7 +105,7 @@ final class SceneRouting
         $speechMode = $dialogue['speech_mode'] ?? 'normal';
         if (in_array($speechMode, ['whisper', 'close'], true)) {
             return $active === null ? $request
-                : $this->refuse($request, $state, 'pcv_special_mode', 'Private Conversation does not take whispered or close lines during a scene.');
+                : $this->refuse($request, $state, $read, 'pcv_special_mode', 'Private Conversation does not take whispered or close lines during a scene.');
         }
         // Solo has no closing turn, so "wrap up" ends an active or queued reflection.
         if (($command['command'] ?? null) === 'wrap'
@@ -114,13 +121,14 @@ final class SceneRouting
                 if ($active !== null) {
                     $state['pending'] = null;
 
-                    return $this->refuse($request, $state, 'pcv_replacement_refused',
+                    return $this->refuse($request, $state, $read, 'pcv_replacement_refused',
                         "Private Conversation could not start the new scene ({$problem}); the current scene continues.");
                 }
                 // A first scene stays queued and this line is answered as usual.
                 $state['notice'] = ['text' => "Still waiting: {$problem}.", 'at' => $now];
-                $this->save($state);
-                $this->notify("Private Conversation is still waiting: {$problem}.");
+                if ($this->save($state, $read)) {
+                    $this->notify("Private Conversation is still waiting: {$problem}.");
+                }
 
                 return $request;
             }
@@ -136,11 +144,11 @@ final class SceneRouting
                 if ($now - $active['failing_since'] >= SceneStore::FAILED_CHECK_END) {
                     $state['active'] = null;
 
-                    return $this->refuse($request, $state, 'pcv_scene_not_eligible',
+                    return $this->refuse($request, $state, $read, 'pcv_scene_not_eligible',
                         "Private Conversation ended the scene after five minutes of failed checks: {$problem}.");
                 }
 
-                return $this->refuse($request, $state, 'pcv_scene_not_eligible', "Private Conversation stopped this line: {$problem}.");
+                return $this->refuse($request, $state, $read, 'pcv_scene_not_eligible', "Private Conversation stopped this line: {$problem}.");
             }
         }
 
@@ -168,7 +176,10 @@ final class SceneRouting
         $scene['last_problem'] = null;
         $state['active'] = $scene;
         $state['notice'] = null;
-        $this->save($state);
+        if (!$this->save($state, $read)) {
+            // An End, an Arm or a wrap-up was saved since this line was read: it wins; this line still goes to the opener.
+            return $request;
+        }
         $names = implode(', ', array_column($scene['members'], 'name'));
         $this->context->log(Logger::INFO, ($started ? 'Scene started' : 'Scene line routed') . " ({$scene['mode']}, opener {$opener['id']}, "
             . count($scene['members']) . ' members' . ($wrap ? ', wrap-up' : '') . ').');
@@ -239,28 +250,37 @@ final class SceneRouting
         foreach (SceneStore::actionGroups($scene) as $group) {
             $allowed = [...$allowed, ...self::GROUP_ACTIONS[$group]];
         }
-        // Hide every action this turn offers, and every built-in one that may join after the hook, but the allowed ones.
-        $names = self::CORE_ACTIONS;
+        // Hide every action this turn offers, then every built-in one that may join after the hook, but the allowed
+        // ones. A turn hides at most 128 names, other plugins' included, so the offered ones go first.
+        $names = [];
         foreach (is_array($turn->sections['actions'] ?? null) ? $turn->sections['actions'] : [] as $row) {
             $name = is_array($row) ? ($row['name'] ?? null) : null;
             if (is_string($name) && preg_match('/\A[A-Za-z][A-Za-z0-9_]{0,63}\z/', $name) === 1) {
                 $names[] = $name;
             }
         }
-        $hidden = array_values(array_diff(array_unique($names), $allowed));
+        $hidden = array_values(array_diff(array_unique([...$names, ...self::CORE_ACTIONS]), $allowed, $turn->hiddenActions()));
+        $room = max(0, 128 - count($turn->hiddenActions()));
         try {
-            $turn = $hidden === [] ? $turn : $turn->withoutActions(array_slice($hidden, 0, 128));
+            $turn = $hidden === [] || $room === 0 ? $turn : $turn->withoutActions(array_slice($hidden, 0, $room));
+            if (count($hidden) > $room) {
+                $this->context->log(Logger::WARN, 'Scene actions left visible (a turn hides at most 128): '
+                    . implode(', ', array_slice($hidden, $room)) . '.');
+            }
         } catch (InvalidArgumentException $error) {
-            // Other plugins hid so many actions that the turn's cap of 128 is reached.
-            $this->context->log(Logger::WARN, 'Scene actions not hidden: ' . $error->getMessage());
+            $this->context->log(Logger::ERROR, 'Scene actions not hidden: ' . $error->getMessage());
         }
 
-        // A scene turn renews the active timer. Writes are kept to a minute apart unless the round changed.
+        // A scene turn renews the active timer. Writes are kept to a minute apart unless the round changed. Only the
+        // timer and the round go onto the document as it is now, so an End, an Arm or a wrap-up saved meanwhile stays.
         $now = time();
         if ($now - (int) ($scene['last_turn_at'] ?? 0) >= 60 || ($scene['spoken'] ?? []) !== ($state['active']['spoken'] ?? [])) {
-            $scene['last_turn_at'] = $now;
-            $state['active'] = $scene;
-            $this->save($state);
+            $fresh = $this->store->read();
+            if ($fresh['active'] !== null && ($fresh['active']['id'] ?? null) === ($scene['id'] ?? null)) {
+                $fresh['active']['last_turn_at'] = $now;
+                $fresh['active']['spoken'] = $scene['spoken'] ?? [];
+                $this->save($fresh);
+            }
         }
 
         return $turn;
@@ -471,11 +491,12 @@ final class SceneRouting
      * Drops the line, keeps $state and tells the player why.
      *
      * @param array{pending: ?array, active: ?array, notice: ?array} $state
+     * @param array{pending: ?array, active: ?array, notice: ?array} $read The document as this line read it.
      */
-    private function refuse(DialogueRequestPayload $request, array $state, string $reason, string $message): DialogueRequestPayload
+    private function refuse(DialogueRequestPayload $request, array $state, array $read, string $reason, string $message): DialogueRequestPayload
     {
         $state['notice'] = ['text' => $message, 'at' => time()];
-        $this->save($state);
+        $this->save($state, $read);
         $this->context->log(Logger::INFO, "Line refused ({$reason}).");
         $this->notify($message);
 
@@ -483,16 +504,34 @@ final class SceneRouting
     }
 
     /**
-     * Saves the scene; before a save is loaded there is nothing to save to.
+     * Saves the scene and returns whether it did; before a save is loaded there is nothing to save to.
+     *
+     * With $read (the document as the handler read it), saves only while the staged and active scene and the wrap-up
+     * marker are still the ones read, so an End, an Arm or a wrap-up saved by another request meanwhile is kept.
      *
      * @param array{pending: ?array, active: ?array, notice?: ?array} $state
+     * @param array{pending: ?array, active: ?array, notice: ?array}|null $read
      */
-    private function save(array $state): void
+    private function save(array $state, ?array $read = null): bool
     {
         try {
+            if ($read !== null) {
+                $now = $this->store->read();
+                if (($now['pending']['id'] ?? null) !== ($read['pending']['id'] ?? null)
+                    || ($now['active']['id'] ?? null) !== ($read['active']['id'] ?? null)
+                    || ($now['active']['closing'] ?? null) !== ($read['active']['closing'] ?? null)) {
+                    $this->context->log(Logger::INFO, 'Scene not saved: it changed while this line was handled.');
+
+                    return false;
+                }
+            }
             $this->store->write($state);
+
+            return true;
         } catch (LogicException) {
             $this->context->log(Logger::WARN, 'Scene not saved: no save is loaded.');
+
+            return false;
         }
     }
 

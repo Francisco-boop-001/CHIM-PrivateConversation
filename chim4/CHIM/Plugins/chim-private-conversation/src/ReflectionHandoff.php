@@ -10,8 +10,9 @@
  * opinions then change in Mind Poisoning's worker.
  *
  * A reply counts as over when its spoken lines add up to the reply text dialogue.reply.completed reported, at the
- * player's next line, when the scene ends, or when it reaches the service's line limit. Without Mind Poisoning
- * nothing is kept.
+ * player's next line, when the scene ends, or when it reaches the service's line limit. The reply text usually comes
+ * before the first line is played, so it can open the kept reply. The last line event id handed over per NPC is kept
+ * under "reflection_sent", so a line delivered again is never registered twice. Without Mind Poisoning nothing is kept.
  */
 declare(strict_types=1);
 
@@ -27,6 +28,7 @@ use Throwable;
 final class ReflectionHandoff
 {
     public const KEY = 'reflection';
+    public const SENT_KEY = 'reflection_sent';
     private const SERVICE_VERSION = 2;
     private const MAX_LINES = 24;
 
@@ -58,7 +60,8 @@ final class ReflectionHandoff
         }
         $text = trim((string) ($event->payload['text'] ?? ''));
         if ($speaker !== $actorId || $text === '' || $this->service() === null
-            || $event->playthroughId !== ($this->context->core()->playthrough()['id'] ?? null)) {
+            || $event->playthroughId !== ($this->context->core()->playthrough()['id'] ?? null)
+            || $event->eventId <= $this->sentUpTo($actorId)) {
             return;
         }
         $sceneId = (string) ($this->store->read()['active']['id'] ?? '');
@@ -83,11 +86,23 @@ final class ReflectionHandoff
     public function onReplyCompleted(DialogueReplyCompletedEvent $reply): void
     {
         $actorId = $this->reflector();
-        $buffer = $this->buffer();
-        if ($actorId === null || $reply->npcCharacterId !== $actorId || $buffer === null || $buffer['actor_id'] !== $actorId) {
+        $text = self::plain($reply->text);
+        if ($actorId === null || $reply->npcCharacterId !== $actorId || $text === '' || $this->service() === null
+            || $reply->playthroughId === null || $reply->playthroughId !== ($this->context->core()->playthrough()['id'] ?? null)) {
             return;
         }
-        $buffer['reply'] = self::plain($reply->text);
+        $sceneId = (string) ($this->store->read()['active']['id'] ?? '');
+        $buffer = $this->buffer();
+        // Lines kept from an earlier reply (one whose text came already, or lines that do not begin this one) go first.
+        $kept = $buffer === null ? '' : implode('', array_column($buffer['lines'], 'plain'));
+        if ($buffer !== null && ($buffer['scene_id'] !== $sceneId || $buffer['actor_id'] !== $actorId
+            || (is_string($buffer['reply'] ?? null) && $buffer['reply'] !== $text) || !str_starts_with($text, $kept))) {
+            $this->flush('next_reply');
+            $buffer = null;
+        }
+        // The reply usually ends before its first line is played: its text opens the kept reply.
+        $buffer ??= ['scene_id' => $sceneId, 'actor_id' => $actorId, 'playthrough_id' => $reply->playthroughId, 'lines' => [], 'reply' => null];
+        $buffer['reply'] = $text;
         $this->keep($buffer);
         if (self::complete($buffer)) {
             $this->flush('reply_spoken');
@@ -105,17 +120,25 @@ final class ReflectionHandoff
         }
         $this->forget();
         $service = $this->service();
-        if ($service === null || $buffer['lines'] === []) {
+        // Lines already handed over (a delivery repeated after a flush) would get the whole registration refused.
+        $sent = $this->sentUpTo((int) $buffer['actor_id']);
+        $lines = [];
+        foreach ($buffer['lines'] as $line) {
+            if ((int) $line['event_id'] > $sent) {
+                $lines[] = ['event_id' => (int) $line['event_id'], 'text_sha256' => (string) $line['text_sha256']];
+            }
+        }
+        if ($service === null || $lines === []) {
             return;
         }
-        $lines = array_map(static fn (array $line): array => ['event_id' => (int) $line['event_id'], 'text_sha256' => (string) $line['text_sha256']],
-            array_values($buffer['lines']));
         try {
             $limit = $service->capability()['max_lines'] ?? self::MAX_LINES;
+            $lines = array_slice($lines, 0, is_int($limit) && $limit > 0 ? min($limit, self::MAX_LINES) : self::MAX_LINES);
+            $this->markSent((int) $buffer['actor_id'], $lines[count($lines) - 1]['event_id']);
             $answer = $service->submit([
                 'playthrough_id' => (string) $buffer['playthrough_id'],
                 'actor_id' => (int) $buffer['actor_id'],
-                'lines' => array_slice($lines, 0, is_int($limit) && $limit > 0 ? min($limit, self::MAX_LINES) : self::MAX_LINES),
+                'lines' => $lines,
                 'ref' => 'pcv:' . preg_replace('/[^A-Za-z0-9]/', '', (string) $buffer['scene_id']),
             ]);
             $this->context->log(Logger::INFO, 'Reflection handed to Mind Poisoning (' . count($lines) . " lines, {$why}): "
@@ -189,6 +212,27 @@ final class ReflectionHandoff
             $this->context->saveStore()->set(self::KEY, $buffer);
         } catch (LogicException) {
             // No save is loaded: there is nothing to keep it in.
+        }
+    }
+
+    /**
+     * Returns the last line event id handed over for this NPC, or 0. Event ids grow in the order lines were made.
+     */
+    private function sentUpTo(int $actorId): int
+    {
+        $sent = $this->context->saveStore()->get(self::SENT_KEY, null);
+
+        return is_array($sent) && is_int($sent[$actorId] ?? null) ? $sent[$actorId] : 0;
+    }
+
+    private function markSent(int $actorId, int $eventId): void
+    {
+        $sent = $this->context->saveStore()->get(self::SENT_KEY, null);
+        $sent = is_array($sent) ? $sent : [];
+        $sent[$actorId] = max($eventId, is_int($sent[$actorId] ?? null) ? $sent[$actorId] : 0);
+        try {
+            $this->context->saveStore()->set(self::SENT_KEY, $sent);
+        } catch (LogicException) {
         }
     }
 

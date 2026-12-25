@@ -115,7 +115,7 @@ Everything above is for CHIM (Legacy). For CHIM (4.0.0 Beta), an optional PRE-AL
 - **CHIM:** install the `chim4/` folder as one MO2 or Vortex mod, so `CHIM/Plugins/chim-private-conversation/` lands under `Data/`. CHIM uploads and enables it when the game connects. Open it from **CHIM menu > Plugins** or **Server Plugins**.
 - **CHIM (Legacy):** use the routes above, unchanged.
 
-The port's README lists what is not ported yet, including the Mind Poisoning registration.
+The port's README lists what is not ported yet.
 
 ## Optional Mind Poisoning integration
 

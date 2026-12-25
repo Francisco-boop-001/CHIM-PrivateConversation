@@ -100,8 +100,6 @@ Without Mind Poisoning nothing changes. The hand-off is logged under `Plugin:chi
   the turn is a Continue Speaking turn. A member who continues still gets the scene rules, and the Rechat after it
   stays among the members (none in Solo). CHIM would need `dialogue.request.received` (or a new filter) to run for
   Continue Speaking with `skip()` and the input mode.
-- **The Mind Poisoning hand-off without Mind Poisoning's `reflection` service**: Mind Poisoning's CHIM version must
-  offer that service. Until it does, the hand-off does nothing.
 - **The listener enum for groups**: CHIM can fix one listener, so a pair's reply goes to the other member, while a
   group's addressee is asked for in the prompt and Rechat stays among the members.
 
@@ -118,6 +116,8 @@ Without Mind Poisoning nothing changes. The hand-off is logged under `Plugin:chi
 - `end scene` right after a `wrap up:` line still ends the scene and reaches no NPC. Without a scene it is ordinary
   speech, as in CHIM (Legacy).
 - A reflection goes to Mind Poisoning once per reply, not once per line; a line the game never played is left out.
+- The hand-off follows Mind Poisoning's CHIM service contract, revision 2. Mind Poisoning's CHIM port offers the
+  `reflection` service (version 2); the hand-off is not yet tested against it.
 
 ## Files
 
