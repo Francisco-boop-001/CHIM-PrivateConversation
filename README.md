@@ -112,7 +112,7 @@ Before switching installation routes, back up the server and quiesce old request
 
 Everything above is for CHIM (Legacy). For CHIM (4.0.0 Beta), an optional PRE-ALPHA port lives in [`chim4/`](chim4/CHIM/Plugins/chim-private-conversation/README.md); the CHIM (Legacy) files are unchanged.
 
-- **CHIM:** install the `chim4/` folder as one MO2 or Vortex mod, so `CHIM/Plugins/chim-private-conversation/` lands under `Data/`. CHIM uploads and enables it when the game connects. Open it from **CHIM menu > Plugins** or **Server Plugins**.
+- **CHIM:** no release ships the CHIM build yet; the downloads above are all CHIM (Legacy). Download this repository (**Code > Download ZIP**), then install the `chim4/` folder from it as one MO2 or Vortex mod, so `CHIM/Plugins/chim-private-conversation/` lands under `Data/`. CHIM uploads and enables it when the game connects. Open it from **CHIM menu > Plugins** or **Server Plugins**. Until a release ships the CHIM build, Server Plugins may show the latest CHIM (Legacy) release as this plugin's update; ignore it and keep installing from `chim4/`.
 - **CHIM (Legacy):** use the routes above, unchanged.
 
 The port's README lists what is not ported yet.

@@ -11,11 +11,17 @@ scene on the Plugin Page or in game, then send one ordinary line. That line star
 
 ### CHIM
 
-1. Install the repository's `chim4/` folder as one MO2 or Vortex mod, so `CHIM/Plugins/chim-private-conversation/`
+1. Download this repository (**Code > Download ZIP** on GitHub). No release ships the CHIM build yet: the files on
+   the Releases page are CHIM (Legacy) packages.
+2. Install the `chim4/` folder from the download as one MO2 or Vortex mod, so `CHIM/Plugins/chim-private-conversation/`
    lands directly under the game's `Data/`. This plugin has no ESP, Papyrus or DLL.
-2. Start Skyrim with CHIM. CHIM uploads the plugin to the CHIM server and turns it on when the game connects.
-3. Open it from **CHIM menu > Plugins > Private Conversation > Open** in game, or **Settings > Tools > Server
+3. Start Skyrim with CHIM. CHIM uploads the plugin to the CHIM server and turns it on when the game connects.
+4. Open it from **CHIM menu > Plugins > Private Conversation > Open** in game, or **Settings > Tools > Server
    Plugins > Private Conversation > Open** in the browser.
+
+Until a release ships the CHIM build, Server Plugins may show the latest CHIM (Legacy) release as this plugin's
+update, and its **Download** button opens a Releases page with only CHIM (Legacy) packages. Ignore it, and update by
+installing the `chim4/` folder from a new download.
 
 ### CHIM (Legacy)
 
@@ -62,7 +68,10 @@ every 15 seconds while it is visible.
 When the CHIM version of Mind Poisoning (`mind-poisoning`) is installed and on, a Solo Reflection changes the
 reflecting NPC's own opinions of the people it talks about. Private Conversation keeps the lines CHIM reports as
 played and hands each reply to Mind Poisoning's `reflection` service (version 2) once the reply is over: when its
-lines add up to the reply, at your next line, or when the scene ends. Mind Poisoning judges it in its own worker.
+lines add up to the reply, at your next line, or when the scene ends. Only the NPC's answer to your line is a
+reflection: its combat barks, idle lines, greetings, comments and other plugins' turns during the scene are never
+handed over, and neither is a played line that is not part of the reflection's text. Mind Poisoning judges it in its
+own worker.
 Without Mind Poisoning nothing changes. The hand-off is logged under `Plugin:chim-private-conversation`.
 
 ## How the CHIM (Legacy) version maps to CHIM

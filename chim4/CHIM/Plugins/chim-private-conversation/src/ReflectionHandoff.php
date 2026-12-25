@@ -9,6 +9,11 @@
  * to Mind Poisoning's "reflection" service (version 2, _contracts/mind-poisoning.md). The reflecting NPC's own
  * opinions then change in Mind Poisoning's worker.
  *
+ * Only the reply to a turn that carries the reflection prompt (a player or Rechat turn, see REFLECTION_KINDS) is a
+ * reflection, as CHIM (Legacy) registered only solo_reflection requests. The same NPC can still speak in other turns
+ * during the scene (combat barks, plugin turns, and with Present But Silent idle lines, greetings and comments). Line
+ * events do not say which turn they belong to, so a kept line goes only when it is part of a reflection reply's text.
+ *
  * A reply counts as over when its spoken lines add up to the reply text dialogue.reply.completed reported, at the
  * player's next line, when the scene ends, or when it reaches the service's line limit. The reply text usually comes
  * before the first line is played, so it can open the kept reply. The last line event id handed over per NPC is kept
@@ -22,6 +27,7 @@ use Chim\Lib\Logger;
 use Chim\Managers\PluginManager\Api\Payload\DialogueReplyCompletedEvent;
 use Chim\Managers\PluginManager\Api\Payload\GameEventRecordedEvent;
 use Chim\Managers\PluginManager\Api\PluginContext;
+use Chim\Managers\PluginManager\Api\TurnKind;
 use LogicException;
 use Throwable;
 
@@ -31,6 +37,8 @@ final class ReflectionHandoff
     public const SENT_KEY = 'reflection_sent';
     private const SERVICE_VERSION = 2;
     private const MAX_LINES = 24;
+    // The turns SceneRouting gives the reflection prompt (dialogue.context.sections); their reply is the reflection.
+    private const REFLECTION_KINDS = [TurnKind::PLAYER, TurnKind::RECHAT];
 
     public function __construct(private readonly PluginContext $context, private readonly SceneStore $store)
     {
@@ -74,35 +82,45 @@ final class ReflectionHandoff
         $buffer['lines'][(string) $event->eventId] = ['event_id' => $event->eventId, 'text_sha256' => hash('sha256', $text),
             'plain' => self::plain($text)];
         ksort($buffer['lines'], SORT_NUMERIC);
+        if (!is_string($buffer['reply'] ?? null)) {
+            // No reflection reply claims these lines yet: keep only the newest. A reply that comes later picks its own.
+            $buffer['lines'] = array_slice($buffer['lines'], -self::MAX_LINES, null, true);
+        }
         $this->keep($buffer);
-        if (count($buffer['lines']) >= self::MAX_LINES || self::complete($buffer)) {
+        if (count(self::claimed($buffer)) >= self::MAX_LINES || self::complete($buffer)) {
             $this->flush('reply_spoken');
         }
     }
 
     /**
-     * Notes the reflection reply's whole text, so its last spoken line can close it.
+     * Notes the reflection reply's whole text, so its last spoken line can close it. Replies to other turns are ignored.
      */
     public function onReplyCompleted(DialogueReplyCompletedEvent $reply): void
     {
         $actorId = $this->reflector();
         $text = self::plain($reply->text);
         if ($actorId === null || $reply->npcCharacterId !== $actorId || $text === '' || $this->service() === null
+            || !in_array($reply->turnKind(), self::REFLECTION_KINDS, true)
             || $reply->playthroughId === null || $reply->playthroughId !== ($this->context->core()->playthrough()['id'] ?? null)) {
             return;
         }
         $sceneId = (string) ($this->store->read()['active']['id'] ?? '');
         $buffer = $this->buffer();
-        // Lines kept from an earlier reply (one whose text came already, or lines that do not begin this one) go first.
-        $kept = $buffer === null ? '' : implode('', array_column($buffer['lines'], 'plain'));
-        if ($buffer !== null && ($buffer['scene_id'] !== $sceneId || $buffer['actor_id'] !== $actorId
-            || (is_string($buffer['reply'] ?? null) && $buffer['reply'] !== $text) || !str_starts_with($text, $kept))) {
+        $lines = [];
+        if ($buffer !== null && ($buffer['scene_id'] !== $sceneId || $buffer['actor_id'] !== $actorId)) {
+            $this->flush('scene_changed');
+        } elseif ($buffer !== null && is_string($buffer['reply'] ?? null) && $buffer['reply'] !== $text) {
+            // An earlier reflection reply goes first. Kept lines that are not part of it may already be this reply's.
+            $previous = $buffer['reply'];
+            $lines = array_filter($buffer['lines'], static fn (array $line): bool => !self::partOf($line, $previous));
             $this->flush('next_reply');
-            $buffer = null;
+        } elseif ($buffer !== null) {
+            $lines = $buffer['lines'];
         }
-        // The reply usually ends before its first line is played: its text opens the kept reply.
-        $buffer ??= ['scene_id' => $sceneId, 'actor_id' => $actorId, 'playthrough_id' => $reply->playthroughId, 'lines' => [], 'reply' => null];
-        $buffer['reply'] = $text;
+        // The reply usually ends before its first line is played: its text opens the kept reply. Kept lines that are
+        // not part of it came from another turn and are dropped.
+        $buffer = ['scene_id' => $sceneId, 'actor_id' => $actorId, 'playthrough_id' => $reply->playthroughId, 'reply' => $text,
+            'lines' => array_filter($lines, static fn (array $line): bool => self::partOf($line, $text))];
         $this->keep($buffer);
         if (self::complete($buffer)) {
             $this->flush('reply_spoken');
@@ -121,9 +139,10 @@ final class ReflectionHandoff
         $this->forget();
         $service = $this->service();
         // Lines already handed over (a delivery repeated after a flush) would get the whole registration refused.
+        // Lines no reflection reply claims (a bark, an idle line, another plugin's turn) are not a reflection.
         $sent = $this->sentUpTo((int) $buffer['actor_id']);
         $lines = [];
-        foreach ($buffer['lines'] as $line) {
+        foreach (self::claimed($buffer) as $line) {
             if ((int) $line['event_id'] > $sent) {
                 $lines[] = ['event_id' => (int) $line['event_id'], 'text_sha256' => (string) $line['text_sha256']];
             }
@@ -182,7 +201,34 @@ final class ReflectionHandoff
     private static function complete(array $buffer): bool
     {
         return is_string($buffer['reply'] ?? null) && $buffer['reply'] !== ''
-            && implode('', array_column($buffer['lines'], 'plain')) === $buffer['reply'];
+            && implode('', array_column(self::claimed($buffer), 'plain')) === $buffer['reply'];
+    }
+
+    /**
+     * Returns the kept lines that are part of the buffer's reflection reply, or none before a reflection reply came.
+     *
+     * @param array<string, mixed> $buffer
+     * @return array<int|string, array<string, mixed>>
+     */
+    private static function claimed(array $buffer): array
+    {
+        $reply = $buffer['reply'] ?? null;
+
+        return is_string($reply) && $reply !== ''
+            ? array_filter($buffer['lines'], static fn (mixed $line): bool => is_array($line) && self::partOf($line, $reply))
+            : [];
+    }
+
+    /**
+     * Tells whether a kept line's text is part of a reply's text (both as plain()).
+     *
+     * @param array<string, mixed> $line
+     */
+    private static function partOf(array $line, string $reply): bool
+    {
+        $plain = (string) ($line['plain'] ?? '');
+
+        return $plain !== '' && str_contains($reply, $plain);
     }
 
     /**
