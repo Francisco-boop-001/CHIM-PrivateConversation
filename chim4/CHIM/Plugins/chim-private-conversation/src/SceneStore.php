@@ -26,6 +26,8 @@ final class SceneStore
     public const FREE_MAX = 6;
     public const CARD_MAX = 300;
     public const MODES = ['pair', 'group', 'free', 'solo'];
+    // CHIM (Legacy)'s scene action groups CHIM has actions for. Intimate was SHARMAT's, which is not part of CHIM.
+    public const ACTION_GROUPS = ['personal', 'physical'];
 
     public function __construct(private readonly PluginContext $context)
     {
@@ -106,6 +108,19 @@ final class SceneStore
         if (!in_array($pace, ['short', 'normal', 'long'], true)) {
             throw new InvalidArgumentException('Choose Short, Normal or Long turns.');
         }
+        $groups = is_array($input['action_groups'] ?? null) ? array_values($input['action_groups']) : [];
+        foreach ($groups as $group) {
+            if (!in_array($group, self::ACTION_GROUPS, true)) {
+                throw new InvalidArgumentException('Choose Personal or Physical actions, or none.');
+            }
+        }
+        $groups = array_values(array_intersect(self::ACTION_GROUPS, $groups));
+        // Solo and Free always leave the player out; Pair and Group let the player take part.
+        $excludePlayer = in_array($mode, ['solo', 'free'], true) ? true : (($input['exclude_player'] ?? true) !== false);
+        // CHIM's brawl and surrender are always against the player, so they need the player in the scene.
+        if (in_array('physical', $groups, true) && $excludePlayer) {
+            throw new InvalidArgumentException('Physical actions need the player in the scene: CHIM brawls only with the player.');
+        }
 
         $config = [
             'id' => bin2hex(random_bytes(8)),
@@ -113,12 +128,11 @@ final class SceneStore
             'members' => [],
             'opener' => null,
             'free_count' => null,
-            // Solo and Free always leave the player out; Pair and Group let the player take part.
-            'exclude_player' => in_array($mode, ['solo', 'free'], true) ? true : (($input['exclude_player'] ?? true) !== false),
+            'exclude_player' => $excludePlayer,
             'bystanders' => $bystanders,
             'card' => $card,
             'pace' => $mode === 'solo' ? 'normal' : $pace,
-            'actions' => ($input['actions'] ?? false) === true,
+            'action_groups' => $groups,
             'armed_at' => time(),
         ];
 
@@ -222,6 +236,17 @@ final class SceneStore
     }
 
     /**
+     * Returns a stored scene's action groups; a scene staged before groups existed is talk only.
+     *
+     * @param array<string, mixed> $scene
+     * @return list<string>
+     */
+    public static function actionGroups(array $scene): array
+    {
+        return array_values(array_intersect(self::ACTION_GROUPS, is_array($scene['action_groups'] ?? null) ? $scene['action_groups'] : []));
+    }
+
+    /**
      * Returns what the page shows about the scene: no character data beyond names and ids.
      *
      * @param array{pending: ?array, active: ?array, notice: ?array} $state
@@ -248,7 +273,7 @@ final class SceneStore
                 'bystanders' => (string) ($scene['bystanders'] ?? 'exclude'),
                 'card' => (string) ($scene['card'] ?? ''),
                 'pace' => (string) ($scene['pace'] ?? 'normal'),
-                'actions' => ($scene['actions'] ?? false) === true,
+                'action_groups' => self::actionGroups($scene),
                 'closing' => is_array($scene['closing'] ?? null),
                 'failing_since' => $scene['failing_since'] ?? null,
                 'last_problem' => $scene['last_problem'] ?? null,

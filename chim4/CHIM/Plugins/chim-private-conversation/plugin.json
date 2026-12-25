@@ -8,6 +8,7 @@
   "homepage": "https://github.com/Francisco-boop-001/CHIM-PrivateConversation",
 
   "api": "^1.0",
+  "suggests": {"mind-poisoning": "^0.1"},
 
   "entry": "ChimPrivateConversation\\PrivateConversationPlugin",
   "autoload": {"psr-4": {"ChimPrivateConversation\\": "src/"}},
@@ -15,7 +16,9 @@
   "hooks": [
     "dialogue.request.received",
     "dialogue.context.sections",
-    "dialogue.unprompted.decide"
+    "dialogue.unprompted.decide",
+    "dialogue.line.spoken",
+    "dialogue.reply.completed"
   ],
 
   "settings": {

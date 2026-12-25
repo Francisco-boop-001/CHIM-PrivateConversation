@@ -155,10 +155,10 @@ final class SceneText
         if ($closing) {
             $guidance[] = 'This is the closing moment of the conversation: give parting words that bring it to an end.';
         }
-        if (($scene['actions'] ?? false) === true) {
+        if (SceneStore::actionGroups($scene) !== []) {
             $guidance[] = ($scene['mode'] ?? '') === 'solo'
-                ? 'You may act on your own, not only think aloud, when it fits the moment; any action is yours alone.'
-                : 'You may act, not only talk, when it fits the moment; act only toward the people in this scene.';
+                ? 'You may act on your own, not only think aloud, when it fits the moment, using only the offered actions; any action is yours alone.'
+                : 'You may act, not only talk, when it fits the moment, using only the offered actions; act only toward the people in this scene.';
         } else {
             $guidance[] = 'This scene is talk only: leave the action empty.';
         }

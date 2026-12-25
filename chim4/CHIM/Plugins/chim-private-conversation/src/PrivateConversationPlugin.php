@@ -15,7 +15,9 @@ use Chim\Lib\Logger;
 use Chim\Managers\PluginManager\Api\Hooks;
 use Chim\Managers\PluginManager\Api\Payload\ApiResponse;
 use Chim\Managers\PluginManager\Api\Payload\ContextSectionsPayload;
+use Chim\Managers\PluginManager\Api\Payload\DialogueReplyCompletedEvent;
 use Chim\Managers\PluginManager\Api\Payload\DialogueRequestPayload;
+use Chim\Managers\PluginManager\Api\Payload\GameEventRecordedEvent;
 use Chim\Managers\PluginManager\Api\Payload\UnpromptedDecisionPayload;
 use Chim\Managers\PluginManager\Api\PluginContext;
 use Chim\Managers\PluginManager\Api\PluginInterface;
@@ -34,16 +36,21 @@ final class PrivateConversationPlugin implements PluginInterface
     {
         $context = $registrar->context();
         $store = new SceneStore($context);
-        $routing = new SceneRouting($context, $store);
+        $reflection = new ReflectionHandoff($context, $store);
+        $routing = new SceneRouting($context, $store, $reflection);
 
         $registrar->filter(Hooks::DIALOGUE_REQUEST_RECEIVED, fn (DialogueRequestPayload $request) => $routing->onRequest($request));
+        // Late, so the actions other plugins' providers add this turn are in the list the scene narrows.
         $registrar->filter(Hooks::DIALOGUE_CONTEXT_SECTIONS, fn (ContextSectionsPayload $turn) => $routing->onSections($turn),
-            turnKinds: [TurnKind::PLAYER, TurnKind::RECHAT]);
+            900, [TurnKind::PLAYER, TurnKind::RECHAT]);
         $registrar->filter(Hooks::DIALOGUE_UNPROMPTED_DECIDE, fn (UnpromptedDecisionPayload $decision) => $routing->onUnprompted($decision));
+        // Solo Reflection lines for Mind Poisoning, when it is installed (manifest "suggests").
+        $registrar->on(Hooks::DIALOGUE_LINE_SPOKEN, fn (GameEventRecordedEvent $line) => $reflection->onLineSpoken($line));
+        $registrar->on(Hooks::DIALOGUE_REPLY_COMPLETED, fn (DialogueReplyCompletedEvent $reply) => $reflection->onReplyCompleted($reply));
 
         $registrar->route('GET', 'state', fn (PluginRoute $route) => new ApiResponse(200, self::statePayload($context, $store)));
         $registrar->route('POST', 'arm', fn (PluginRoute $route) => $this->arm($context, $store, $route));
-        $registrar->route('POST', 'end', fn (PluginRoute $route) => $this->end($context, $store, $route));
+        $registrar->route('POST', 'end', fn (PluginRoute $route) => $this->end($context, $store, $reflection, $route));
     }
 
     /**
@@ -77,7 +84,7 @@ final class PrivateConversationPlugin implements PluginInterface
     /**
      * Clears the staged and active scene. A line already being answered still finishes.
      */
-    private function end(PluginContext $context, SceneStore $store, PluginRoute $route): ApiResponse
+    private function end(PluginContext $context, SceneStore $store, ReflectionHandoff $reflection, PluginRoute $route): ApiResponse
     {
         $refused = self::checkPage($context, $route->json());
         if ($refused !== null) {
@@ -88,6 +95,7 @@ final class PrivateConversationPlugin implements PluginInterface
         } catch (LogicException) {
             return new ApiResponse(409, ['error' => 'no_save_loaded', 'message' => 'Load a save first.']);
         }
+        $reflection->flush('scene_ended');
         $context->log(Logger::INFO, 'Scene ended from the page.');
 
         return new ApiResponse(200, self::statePayload($context, $store));

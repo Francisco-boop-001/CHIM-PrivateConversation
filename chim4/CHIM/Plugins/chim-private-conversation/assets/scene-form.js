@@ -54,7 +54,8 @@
         parts.push(scene.exclude_player ? 'player excluded' : 'player included');
         parts.push(scene.bystanders === 'silent' ? 'others present but silent' : 'others excluded');
         if (scene.pace !== 'normal') { parts.push(scene.pace + ' turns'); }
-        parts.push(scene.actions ? 'actions allowed' : 'talk only');
+        var groups = scene.action_groups || [];
+        parts.push(groups.length ? groups.join(' and ') + ' actions' : 'talk only');
         return parts.join(' · ');
     }
 
@@ -76,7 +77,8 @@
             var card = el('input', null, {type: 'text', maxlength: '300', placeholder: 'One line of setting or mood'});
             var pace = select([['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']]);
             pace.value = 'normal';
-            var actions = el('input', null, {type: 'checkbox'});
+            var personal = el('input', null, {type: 'checkbox'});
+            var physical = el('input', null, {type: 'checkbox'});
             var armButton = el('button', 'Arm Or Update On Next Input', {type: 'button'});
             var endButton = el('button', 'End Now', {type: 'button'});
             var refreshButton = el('button', 'Refresh', {type: 'button'});
@@ -95,7 +97,8 @@
                 row('Other NPCs', bystanders),
                 row('Scene Card (Optional)', card),
                 row('Turn Length', pace, 'pair group free'),
-                row('Allow Actions In The Scene', actions)
+                row('Personal Actions (Eat Or Drink, Toast, Take A Seat)', personal),
+                row('Physical Actions (Brawl Or Surrender, With The Player)', physical, 'pair group')
             ];
             var form = el('div', null, {'class': 'pcv-form'});
             rows.forEach(function (node) { form.appendChild(node); });
@@ -217,7 +220,9 @@
                     bystanders: bystanders.value,
                     card: card.value,
                     pace: pace.value,
-                    actions: actions.checked
+                    action_groups: [[personal, 'personal'], [physical, 'physical']].filter(function (pick) {
+                        return pick[0].checked && pick[0].parentNode.style.display !== 'none';
+                    }).map(function (pick) { return pick[1]; })
                 });
             });
             endButton.addEventListener('click', function () { send('POST', 'end', {playthrough_id: playthroughId}); });
