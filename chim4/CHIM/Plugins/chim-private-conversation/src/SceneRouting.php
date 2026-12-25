@@ -65,10 +65,6 @@ final class SceneRouting
             return $this->endFromGame($request, 'Private Conversation scene ended.');
         }
         if (!$ordinary) {
-            if ($active !== null && $inputMode === 'continue' && ($active['exclude_player'] ?? true) === true) {
-                return $this->refuse($request, $state, 'pcv_player_excluded', 'Private Conversation stopped a continue line that would include the player.');
-            }
-
             return $request;
         }
         $speechMode = $dialogue['speech_mode'] ?? 'normal';

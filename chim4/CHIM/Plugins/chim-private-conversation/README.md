@@ -72,6 +72,9 @@ every 15 seconds while it is visible.
 - **SHARMAT listener pin** (`AIAGENTNSFW_FORCE_SCENE_LISTENER`): no CHIM equivalent.
 - **The installation guard and duplicate-copy recovery** (`installation_guard.php`): CHIM installs one copy per
   plugin id.
+- **Stopping Continue Speaking**: CHIM (Legacy) stopped a continue request in Solo and when the player was
+  excluded. CHIM sends Continue Speaking as an observation turn, which `dialogue.request.received` never sees, so
+  the port cannot stop it. A member who continues still gets the scene rules.
 - **The listener enum for groups**: CHIM can fix one listener, so a pair's reply goes to the other member, while a
   group's addressee is asked for in the prompt and Rechat stays among the members.
 
