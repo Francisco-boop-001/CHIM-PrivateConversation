@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Dwemer-Dynamics/CHIM/1e383fb08b04a4d407d379f0a9a3d286f72ba746/client/docs/plugins/plugin.schema.json",
+  "id": "private-conversation",
+  "name": "Private Conversation",
+  "version": "0.2.0-beta.1",
+  "authors": [
+    {
+      "name": "Francisco"
+    }
+  ],
+  "homepage": "https://github.com/Francisco-boop-001/CHIM-PrivateConversation",
+  "api": "^1.0.0",
+  "php": "^8.4.1",
+  "suggests": {
+    "mind-poisoning": "^0.2.0"
+  },
+  "description": "Stage private Solo reflections and bounded Pair, Group, or Free conversations among nearby NPCs.",
+  "entry": "PrivateConversation\\Plugin",
+  "autoload": {
+    "psr-4": {
+      "PrivateConversation\\": "src/"
+    }
+  },
+  "hooks": [
+    "save.loaded",
+    "dialogue.request.received",
+    "dialogue.context.sections",
+    "dialogue.prompt.messages",
+    "dialogue.reply.completed",
+    "plugin.turn.completed"
+  ],
+  "workers": {
+    "solo-fixed-say": {
+      "kind": "scheduled",
+      "interval_seconds": 5
+    }
+  },
+  "page": {
+    "title": "Private Conversation",
+    "url": "web/index.php",
+    "icon": "🦙"
+  },
+  "ingame_page": "ingame/index.html"
+}

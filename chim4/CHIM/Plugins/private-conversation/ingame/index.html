@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Private Conversation | Drama Llama</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand-mark" aria-hidden="true">🦙</div>
+      <div>
+        <p class="eyebrow">World of Drama-Llama</p>
+        <h1>Private Conversation</h1>
+        <p class="subtitle">Solo reflections or bounded Pair, Group, and Free exchanges.</p>
+      </div>
+      <nav id="window-nav" class="window-actions" aria-label="Window controls">
+        <button id="back-button" class="quiet-button" type="button">Back</button>
+        <button id="close-button" class="quiet-button" type="button">Close</button>
+      </nav>
+    </header>
+
+    <section class="status-strip" aria-label="Current scene status">
+      <div class="status-group">
+        <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+        <strong id="phase">Off</strong>
+        <span id="scene-summary" class="status-meta">No scene armed</span>
+      </div>
+      <button id="refresh-button" class="quiet-button" type="button">Refresh</button>
+    </section>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <div id="spectator-banner" class="notice notice-warn" hidden>
+      Turn off CHIM's global <strong>Player Spectator</strong> setting for Pair, Group, and Free exchanges. Solo does not need it.
+    </div>
+
+    <section class="panel" aria-labelledby="cast-heading">
+      <div class="section-heading">
+        <h2 id="cast-heading">1. Set up the scene</h2>
+        <span id="cast-meta" class="small-copy"></span>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Mode</span>
+          <select id="scene-mode">
+            <option value="solo">Solo · 1 NPC thinks aloud</option>
+            <option value="pair" selected>Pair · 2 NPCs</option>
+            <option value="group">Group · 3–4 NPCs</option>
+            <option value="free">Free · 2–6 NPCs</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Bystanders</span>
+          <select id="bystanders">
+            <option value="exclude" selected>Exclude from turn context</option>
+            <option value="silent">Present, silent</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Turn length</span>
+          <select id="turn-length">
+            <option value="short">Short (1–2 sentences)</option>
+            <option value="normal" selected>Normal</option>
+            <option value="long">Long (4–6 sentences)</option>
+          </select>
+        </label>
+
+        <label id="max-turns-field" class="field">
+          <span>Turns per send</span>
+          <select id="max-turns">
+            <option value="1">1 (manual)</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+            <option value="6">6</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="checks-row">
+        <label class="check-field">
+          <input id="include-player" type="checkbox">
+          <span>Include me in the scene</span>
+        </label>
+        <label id="allow-actions-field" class="check-field">
+          <input id="allow-actions" type="checkbox">
+          <span>Allow CHIM actions</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <span>Nearby NPCs <small id="cast-count"></small></span>
+        <div id="actor-options" class="actor-options" role="group" aria-label="Nearby NPCs">
+          <p class="muted">Loading nearby NPCs...</p>
+        </div>
+      </div>
+
+      <label class="field">
+        <span>Scene card <small>(optional setting or mood)</small></span>
+        <textarea id="scene-card" rows="2" maxlength="1000" placeholder="Quiet corner of the Bannered Mare after closing."></textarea>
+      </label>
+
+      <div class="actions-row">
+        <button id="arm-button" class="primary-button" type="button" disabled>Arm scene</button>
+        <button id="pause-button" class="secondary-button" type="button" hidden>Pause</button>
+        <button id="resume-button" class="secondary-button" type="button" hidden>Resume</button>
+        <button id="end-button" class="danger-button" type="button" hidden>End scene</button>
+      </div>
+    </section>
+
+    <section id="direct-panel" class="panel" aria-labelledby="direct-heading" hidden>
+      <div class="section-heading">
+        <h2 id="direct-heading">2. Start the line</h2>
+        <span id="live-progress" class="small-copy" aria-live="polite"></span>
+      </div>
+
+      <div id="routing-row" class="form-grid">
+        <label class="field">
+          <span>Speaker</span>
+          <select id="speaker"></select>
+        </label>
+        <label class="field">
+          <span>Listener</span>
+          <select id="listener"></select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span id="input-label">Direction</span>
+        <textarea id="turn-text" rows="3" maxlength="2000" placeholder="What should happen next?"></textarea>
+      </label>
+
+      <div class="actions-row">
+        <button id="send-button" class="primary-button" type="button">Send</button>
+        <span id="input-help" class="small-copy"></span>
+      </div>
+    </section>
+
+    <section id="activity-panel" class="panel" aria-labelledby="activity-heading">
+      <div class="section-heading">
+        <h2 id="activity-heading">Activity</h2>
+        <span class="small-copy">Nearby actors hear spoken audio normally.</span>
+      </div>
+      <div id="solo-status" class="solo-card" hidden></div>
+      <ul id="recent-turns" class="recent-list">
+        <li class="muted">No turns yet.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="../../../../PrismaUI/views/CHIM/plugin_bridge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

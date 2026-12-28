@@ -594,3 +594,229 @@ Plan: [0.1.25 publication](release-0.1.25/plan.md).
 ### 0.1.25 publication review
 
 The canonical and PCV-only hub releases are public; all five anonymous assets from both match the clean immutable source build. Main/update refs advanced only after source/package/public gates and lead plus independent review. A transient global latest selection was restored without changing the previous release content/assets. Runtime code and other components are unchanged by this closing documentation; Department owns the separately requested compatibility rebase and retains its PCV24 pin. No live distro, installation, provider or gameplay check was performed. [Publication record](release-0.1.25/publication/record.md).
+
+## CHIM 4.0.0-beta.1 private conversation candidate
+
+- [x] Create and verify isolated linked worktree `K:/ActorwrightExchange/worktrees/pcv-chim4-beta1`, branch `chim4-beta1`, from PCV base `3ddbdc211d83ab2515ee25a42356c696fcf70976`.
+- [x] Trace pinned CHIM plugin routes, ordinary input, context filters, turn dispatch, cast, completion, and save-store callers; record paths and line pointers in `docs/chim4-beta1-research.md`.
+- [x] Freeze PCV/Department route names, DTOs, replay contract, capability fields, and error shapes in `artifacts/chim4-beta1-research/owners/pcv.md`.
+- [x] Write a concise top-level player/tester guide that distinguishes intended controls from the still-disabled and unverified candidate; give no installation steps before a reviewed candidate ZIP exists.
+- [x] Align the frozen `spoken_submit_unavailable` 503 error with the disabled submit route and state that it dispatches no native turn.
+- [x] Prepare a candidate-only standard-library MO2 ZIP builder/checker with an exact runtime path/extension allowlist, resolved source/output boundaries, and root metadata; do not build an archive or create an artifact output directory before the final gate.
+- [x] Index existing raw UI, PromptManager, hook, and staged-state fixture outputs with their limits; record current UI output at 23/23 after the solo-disabled correction and the lead-reported root rerun.
+- [x] Implement staged cast/arm/status/pause/end state and exact route responses in PCV-owned files only.
+- [x] Implement pre-reserved operation journal and exact read-only native turn correlation. Enable non-solo service capability; keep solo Status false and reject new solo submits before reservation/push.
+- [x] Add focused synthetic tests for turn/chain identity, early context/completion races, stale playthrough/session, changed view focus with Status/End, pending policy through END/new arm, late completion leaving new scene/cast unchanged, solo staging with submit rejected before reservation/push, exact pair replay retained after a later solo arm, positive NPC speaker/listeners and player listener ID `0` only with Include player in non-solo mode, 63 normal journal IDs plus reserved END ID 64, replay at capacity, and lock failures. Final root result: 35 tests / 380 assertions.
+- [x] Engine owner authored the guarded PostgreSQL fixture; lead inspected its guard and ran it. Final raw output has 44 PASS checks and `END OK` in `tests/chim4/postgres-proof-output-final.txt`.
+- [x] Astra adversarially reviewed implementation, route/state/lock boundaries, and fixtures; accepted the final local source increment.
+- [x] Department implemented its UI adapter against the frozen DTO; root UI result is 23/23.
+- [x] Update guide, research, owner contract, and task evidence with final source behavior, raw results, and remaining game/audio/privacy limits.
+- [x] Build the beta.1 archive in fresh `artifacts/chim4-beta1-candidate` and `artifacts/chim4-beta1-repro` directories; check both and compare ZIP bytes and external ledgers. Both ZIPs match exactly (173,702 bytes), both ledgers match (2,323 bytes), and each ZIP has 19 members.
+- [x] Write artifact-only SHA256SUMS and packaging receipt after both checks pass.
+- [x] Receive independent lead audit for both archives and ledgers: 19 source-identical members, valid manifest/meta, CRC pass, byte-identical rebuild. Receipt: `artifacts/chim4-beta1-candidate/lead-archive-audit.txt`. No install or publication.
+
+### Review
+
+Source pointers, Department service shape, exact correlation design, listener limits, enabled non-solo/disabled solo capability, and failure boundaries are recorded. Final local evidence is 35 PHP tests / 380 assertions, 23 UI cases, and 44 guarded PostgreSQL checks ending `END OK`, with raw paths and reproduction commands in the handoff and research docs. The PostgreSQL fixture used minimal pinned-column tables and a synthetic dispatch boundary; actual HostGameService, provider, audio, install, and gameplay remain unverified. The standard-library packager accepts only `plugin.json`, `src/**/*.php`, and `ingame/**/*.{html,htm,js,css}`, resolves the plugin root under the candidate root, confines output below candidate-root `artifacts`, uses fixed ZIP metadata, checks source bytes/LF text, and emits an external source hash ledger. An empty `ui/` source directory is ignored; nonempty unexpected paths still fail. Department beta.2 compatibility evidence remains separate. Both fresh package builds and checks passed with byte-identical ZIPs and ledgers; the lead independently audited both archives and confirmed 19 source-identical members, valid manifest/meta, CRC, and identical rebuild. See [the packaging receipt](../artifacts/chim4-beta1-candidate/packaging-receipt.md), [lead audit](../artifacts/chim4-beta1-candidate/lead-archive-audit.txt), and `SHA256SUMS`. No commit, provider call, install, or publication occurred.
+
+## CHIM 4 PCV original-promise restoration
+
+- [x] Read Ponytail FULL and the relevant prior CHIM lessons; capture pre-change Git status and source/test hashes.
+- [x] Write the restoration plan and acceptance criteria under `tasks/chim4-promise-restoration/`.
+- [x] Receive and reconcile the independent solo and automatic-rechat source research notes; keep the current beta.1 archive immutable.
+- [x] Freeze and implement the source-supported automatic-Pair contract, including Include player direction and the existing replay, receipt, Pause, End, and stale-scope rules. Solo speech remains an unresolved promise blocker.
+- [x] Implement the backend increments in sequential, owned steps and add focused fixtures for routing, context, ordinary dialogue, replay, and lifecycle edges. Do not treat unavailable Solo speech as completion of the original promise.
+- [x] Implement the frozen automatic-Pair UI increment in `ingame/**`; Solo remains stage-only pending its separate native-route gate.
+- [x] Run approved local PHP/Node fixtures only; do not start a database, server, provider, or game.
+- [x] Complete the first fresh blind gpt-6.3-astra Max engineering review and fix its findings for the earlier increment.
+- [x] Complete the independent original-promise review and record **PARTIALLY FULFILLED**. Local Pair defects are closed; the full promise remains open because Solo is gated.
+- [ ] Restore safe spoken Solo after a supported expected-load-bound native voiced-enqueue seam exists; then request separately authorized test-only runtime checks.
+
+### Review
+
+The initial planning increment captured status and source/test hashes plus a compact bundle under this task folder. The later UI increment is tracked below.
+
+### Native UI automatic pair rechat increment
+
+- [x] Review existing status decoding and receipt reconciliation against the frozen additive DTO; preserve decode support for older services without the new fields.
+- [x] Add failing Node UI contract cases for four-turn progress, root/child sequence receipts, running-state send lock, stop reasons, and legacy-service wording. RED result before implementation: 23 passed, 4 failed on missing status UI.
+- [x] Implement automatic pair progress, four-turn status, receipt ordinal display, child receipt reconciliation, running/uncertain send locks, and status polling in `ingame/**`; preserve Solo staging-only behavior.
+- [x] Run the focused local Node contract test and save raw output; update player guide wording for Queue, playback report, Pause/End, older services, Solo and the unbuilt source increment.
+- [x] Review changed scope and evidence. No package, install, publication, provider, server, or DB work.
+
+### UI increment review
+
+Changed only `chim4/CHIM/Plugins/private-conversation/ingame/app.js`, `controller.js`, `index.html`, `tests/chim4/ui_contract_test.cjs`, `chim4/README.md`, this task file, and the promise-restoration plan/acceptance records. Additive DTO fields validate when present; older DTOs still decode and show one-turn behavior. Pair Queue starts a sequence of at most four reserved turns. The page locks Queue while the sequence is running or uncertain, polls even after a handoff with no child receipt, and labels handoff as distinct from playback. Pause/End remain available and stop future reservations while accepted receipts remain visible and reconcilable. Solo remains stage-only. Local Node contract: 30 passed, 0 failed, raw output at `tasks/chim4-promise-restoration/ui-auto-rechat-test-output.txt`. The 30-second timer is an inactivity limit reset by meaningful sequence or receipt progress; revision-only polls do not extend it. Engine playback and actual audible/game behavior remain unverified; no archive was rebuilt.
+
+### Automatic sequence inactivity deadline
+
+- [x] Add a fake-timer regression where a four-turn sequence progresses through native receipts for more than 30 seconds total; it keeps polling, completes, and unlocks without a resend.
+- [x] Keep the existing no-progress case: unchanged running receipts still reach the 30-second lock, even while revision-only polls continue.
+- [x] Reset the inactivity window only when the current sequence or its receipts make meaningful progress, not on revision-only polls.
+- [x] Update the player guide, raw Node proof, and review note to state the 30-second no-progress behavior.
+
+### Blind review #1 UI manual-receipt boundary
+
+- [x] Accept actual manual receipt tuples with null sequence ID/ordinal and nullable chain ID; reject incomplete or mixed sequence tuples.
+- [x] Export Free/Group DTOs from the real ConversationService using a local synthetic Runtime/dispatcher; feed those exact JSON values to the production JS controller.
+- [x] Cover off, armed, queued, handed-to-game, End, and rearm statuses without fabricating successful status DTOs. GREEN raw output: `tasks/chim4-promise-restoration/manual-status-boundary-output.txt`.
+- [x] Update owned UI guidance and task evidence with current results and limits.
+- [ ] Refresh the full source review package after engine and resolver owners freeze their fixes.
+
+### UI stop-reason and definite-error correction
+
+- [x] Accept and explain `player_input`: ordinary input passes through, future automatic reservations stop, and accepted turns may finish.
+- [x] Accept and explain `dispatch_resolved`: late exact positive completion settles the receipt and stops without resuming.
+- [x] Reconcile the latest `handed_to_game` receipt by exact operation ID while running and after Pause, End, or `player_input`; checks never dispatch or resume a sequence.
+- [x] Keep an inconclusive `dispatch_uncertain` check non-durable: preserve the target turn's status, allow Pause/End and later checks, and do not create a pending mutation for the check ID.
+- [x] Treat `dispatch_rejected` with its failed receipt as a definite refusal, clear that operation lock, and allow only a separate deliberate submit.
+- [x] Focused UI contract: **38/38 passed** at `tasks/chim4-promise-restoration/ui-rechat-fix-green.txt`.
+
+Reproduction commands (PowerShell, local only):
+
+```powershell
+$env:PCV_PHP_EXE='K:\ActorwrightExchange\artifacts\chim4-beta1-research\host-proof\runtime\php-8.4.29\php.exe'
+& 'C:\nodejs\node.exe' tasks\chim4-promise-restoration\manual-status-controller-boundary.cjs
+& 'C:\nodejs\node.exe' --test tests\chim4\ui_contract_test.cjs
+```
+
+The boundary exporter uses a synthetic in-memory Runtime and dispatcher. No DB, CHIM host service, provider, game or audio was involved. The original Solo spoken-reflection promise remains unresolved. The first engineering re-review of the complete frozen source is clear. The final original-promise review records **PARTIALLY FULFILLED**; Solo and the expected-load boundary still block full restoration.
+
+### Mounted dispatch-rejection draft recovery
+
+- [x] Add a mounted-app regression using transport HTTP 200 plus route status 409 for `dispatch_rejected`; capture the failing text-clear behavior.
+- [x] Preserve the rejected line in the composer, show a warning/refusal notice, and retire only the failed operation ID.
+- [x] Verify a later edit survives status refresh and a deliberate second send uses a fresh operation ID.
+- [x] Keep accepted-terminal clearing limited to the exact submitted draft; retain the existing later-unsent-text regression.
+- [x] Capture targeted RED/GREEN and full focused UI output. No backend, package, or runtime checks.
+- [x] Add a mounted `cast_unavailable` + failed-receipt control; negative terminal receipts retain the draft and use warning styling.
+
+#### Review
+
+The mounted RED case reproduced the defect: the transport returned HTTP 200, route status 409, and `dispatch_rejected` with a matching failed receipt; the composer became empty. The added `cast_unavailable` control also reproduced draft loss. After both fixes, failed or refused text stays in the draft, negative receipts use warning styling, the failed operation is retired, and successful handoff behavior remains unchanged. Targeted raw outputs: `ui-dispatch-rejected-draft-red.txt`, `ui-dispatch-rejected-draft-green.txt`, `ui-cast-unavailable-red.txt`, and `ui-cast-unavailable-green.txt`. Full focused UI suite: **38/38 passed**, `ui-rechat-fix-green.txt`. The existing accepted-receipt test still verifies a later unsent line survives its receipt. No backend or package files changed.
+
+## Historical first blind review correction wave
+
+The first fresh blind Astra review initially returned **incomplete / hold**. Its findings were addressed for that earlier increment. A later review found a known-name recipient-collision gap and an AI-deactivation admission gap; the backend owner fixed both in `HostRuntime`, `CastAdmission`, and `ConversationService`. A scoped re-review cleared that earlier route/activation/alias/RID guard wave. Later routing and UI transport work changed the source again. The first engineering re-review of the complete frozen source is clear; the final original-promise verdict is **PARTIALLY FULFILLED**, with Solo still gated. Keep the acceptance contract in `tasks/chim4-promise-restoration/acceptance.md`: Solo staging-only is an unresolved spoken-reflection blocker.
+
+- [x] **UI owner, finding 1:** accept the actual manual receipt tuple (`sequenceId:null`, `ordinal:null`, `chainId:string|null`) and reject mixed/partial sequence tuples. Actual Free/Group ConversationService JSON passes through the production controller; boundary output is recorded at `tasks/chim4-promise-restoration/manual-status-boundary-output.txt`.
+- [ ] **Department owner, finding 2:** acknowledge/update the separate beta.2 consumer candidate. Candidate path from root coordination: `K:/ActorwrightExchange/artifacts/chim4-beta1-research/department-qa/pcv-rechat-candidate`. Department must accept the additive DTO, distinguish `dispatch_rejected`, and poll/lock while automatic state runs. No Department source edits are in this worktree.
+- [x] **Engine/backend owner, findings 3–11 and guard wave 2:** validate intended recipients and rendered context, preserve immutable policy under contention, settle cancellation and terminal races, revalidate living/AI-active actors and physical RIDs, reject known name/Player-alias collisions, bound the journal, order transcript rows, and replay definite refusals without redispatch. Root PHP: **105 tests / 1,523 assertions** in `lead-promise-guard-wave2-phpunit.txt`; source/test hashes in `promise-guard-wave2-freeze.txt`.
+- [x] Complete the first blind engineering review and guard-wave re-review; `astra-promise-guard-rereview-2.md` is clear for this increment.
+- [ ] Complete the separate independent review against the unchanged original promise acceptance. Solo speech is still unresolved.
+
+## Deferred receipt and capacity UI follow-up
+
+- [x] Route negative terminal receipts through one warning classification for immediate errors, submit success, status poll/full refresh, and reconcile.
+- [x] Keep drafts for failed, skipped, and expired receipts; clear only the exact matching draft after `handed_to_game`, and preserve text when its scene or speaker/listener binding changes.
+- [x] Explain inconclusive checks of a known handoff as playback uncertainty while retaining the generic lock warning when dispatch itself is unknown.
+- [x] Decode and label `capacity_limit` as a stopped sequence that preserves the completed parent and queues no child.
+- [x] Record mounted RED/GREEN and current local UI outputs at `tasks/chim4-promise-restoration/ui-negative-settlement-red.txt`, `ui-negative-settlement-green.txt`, and `ui-negative-settlement-full-green.txt`.
+
+#### Review
+
+The new mounted regressions cover lost response followed by status poll or full refresh, queued-to-failed/skipped/expired, a successful envelope and a successful reconcile containing a failed receipt, a deliberate retry with a fresh operation ID, a later unsent edit, changed scene/recipient binding, known-handoff check wording, and `capacity_limit`. The full local UI contract file passed. No backend code, other component, package, installation, provider, game, or runtime changed. The current source remains unbuilt; the immutable beta.1 archive remains manual-only, and the original Solo promise remains unresolved.
+
+## Lost submit capacity-refusal recovery
+
+- [x] Add mounted RED coverage for a lost root submit, absent receipt, receipt-check 404/409, End, same-session rearm, and explicit exact replay.
+- [x] Keep the original operation body and playthrough/session key private in controller state; expose only retry availability to the view.
+- [x] Separate `Retry exact submit` from receipt checks; replay the original UUID, scene, revision, participants, and text only after an explicit click.
+- [x] Require corroborated transport/envelope/status evidence before resolving an exact replay; keep contradictory HTTP, revision, scope, and receipt evidence fenced.
+- [x] Retire an absent original only on unchanged-revision `journal_full` or a higher-revision `revision_conflict`; preserve matching failed receipts and valid replay receipts.
+- [x] Hide retries after a session change and for automatic child turns without an original submit body.
+- [x] Preserve the submitted/later draft and End; verify an accepted replay does not duplicate or mint another operation.
+- [x] Run focused and full native UI contract checks against a hash-gated actual service fixture; leave backend/package gates untouched.
+
+#### Review
+
+The mounted RED case reproduced the missing explicit retry path, and the actual service fixture confirmed that a root never reserved before End returns `revision_conflict` after same-session rearm. The producer export is hash-gated to the frozen ConversationService, SessionJournal, and AutoRechatTest sources. The mounted GREEN case carries that actual reply through the UI: receipt-check 404 does not resubmit, End preserves the pending root, and an explicit retry sends the identical body once and retires only the definitely absent operation. Exact replay now retains HTTP and route status and checks the v1 envelope, nested revision, current status, scope, and receipt history before applying any reply. Unchanged-revision `journal_full`, higher-revision `revision_conflict`, a matching `dispatch_rejected` failed receipt, and a valid successful receipt are covered; contradictory HTTP/revision/receipt results remain fenced. Focused RED/GREEN output is `tasks/chim4-promise-restoration/ui-capacity-retry-wave2-red.txt` and `ui-capacity-retry-wave2-green.txt`; the producer command/output and DTO are `ui-exact-replay-producer-export-green.txt` and `ui-exact-replay-producer.json`; the full UI file passed **53/53** in `ui-contract-wave2-final.txt`. These are local synthetic service/controller checks; they do not prove native game dispatch or audio. No backend, package, installation, provider, game, or publication changed.
+
+### Earlier guard-wave evidence (historical snapshot)
+
+These results belong to the prior guard freeze and are retained for chronology. Current frozen-source evidence is listed below.
+
+
+- [x] Route, activation, alias-decoding, and immutable-RID guard wave passed engineering review. Root PHP: **105 tests / 1,523 assertions**, `lead-promise-guard-wave2-phpunit.txt`; freeze ledger: `promise-guard-wave2-freeze.txt`.
+- [x] UI full file: **58/58** in `ui-contract-capacity-rereview-3-green.txt` before the final fixture-only adjustment; corrected route-502 case: **1/1** in `ui-capacity-rereview-3-fixture-green.txt`; root receipt controls: **2/2** in `lead-ui-final-receipt-closeout.txt`.
+- [x] Preserve exact-submit safety: successful status preflight is required before explicit retry; GET/check never sends; failed results retain drafts; dispatching/uncertain stays locked. See the mounted tests and hash-gated synthetic producer export above.
+- [x] Keep capability and proof limits visible: Pair automatic rechat is source/fixture verified with best-effort recipient delivery; Group/Free stay manual; Solo speech is unresolved; ordinary CHIM history is not isolated; no audio or gameplay proof exists.
+- [ ] The separate second review against the original promise is pending. The older manual DTO producer JSON is pre-guard shape evidence only; current source remains unbuilt. No SQL ran for this guard wave. The immutable beta.1 ZIP remains manual-only and unchanged.
+
+### Current frozen source checkpoint
+
+- [x] Update the player guide, restoration plan, and PCV owner handoff to distinguish unbuilt source from the immutable manual-only beta.1 ZIP and state the final limitations.
+- [x] Record current offline results: **122 PHP tests / 1,692 assertions** in `lead-unlock-final-phpunit.txt` and **61/61 UI tests** in `lead-ui-initial-transport-green.txt`; exact hashes are in the source review and UI freeze records.
+- [x] Keep proof boundaries explicit: database tests covered SQL parser/schema and synthetic rows only; no PostgreSQL query, provider, game, audio, installation, or publication. Global CHIM Spectator must be off for Pair; PCV does not toggle it, and PCV Include me/Bystanders controls are separate.
+- [x] Complete the first engineering re-review of the complete frozen source; see `astra-observed-route-final-review.md`.
+- [x] Complete the independent original-promise review and record **PARTIALLY FULFILLED**; see `lead-review.md`, `original-promise-astra-final-review.md`, and `original-promise-astra-final-proof.txt`.
+- [ ] Restore safe native spoken Solo. The current Director evidence does not establish a safe complete PCV scene; fixed speech lacks expected-load-bound enqueue after TTS. Require a supported native seam before implementation and separately authorized test-only runtime checks.
+
+
+### CHIM 4 Solo route design gate
+
+- [x] Prove exact plugin moment to Director root request ownership and early callback ordering from pinned source.
+- [x] Run a pure offline probe of singleton Director listener normalization, spectator per-line audience, and two-line prompt history.
+- [x] Freeze the smallest prompt adapter contract, DTO, ownership split, and honest delivery/lifecycle limits in the owned route design report.
+- [x] Add the design review record and obtain the lead design gate.
+
+### CHIM 4 Solo engine integration
+
+- [x] Add focused failing cases for one-offer reservation/replay, early hooks, spectator-off race, null/throw, stale scope and target-only reconciliation; add regressions for pending/unbound cancellation evidence, sticky owned-policy failure, and strict status capability projection.
+- [x] Implement exact native Director reservation, self-only hook policy, prompt adaptation, private binding retention and target-only receipt reconciliation.
+- [x] Preserve Pair/Group/Free behavior and align the synthetic latest-cast public actor projection with HostRuntime.
+- [x] Run focused Solo checks and the affected native PHP regression gate; record commands, raw output and hashes in `tasks/chim4-solo-restoration/engine-integration-report.md`.
+- [x] Review the owned source and record remaining fail-open/audio/lifecycle limits in the engine report.
+
+### Solo engine integration review
+
+The offline engine increment has an exact token-only Director offer, scope-bound ownership, one-NPC self-directed prompt policy, durable queued/failed/uncertain outcomes, and exact target-only cancellation recovery. Solo status reports `soloDirectorSubmit=false` when strict read-only Spectator state is false or unknown; harmless arm staging still works. The producer export comes from actual service fixtures and uses `turnId:null` for Solo receipts. Evidence and hashes are in `tasks/chim4-solo-restoration/engine-integration-report.md`, `solo-dto-producer.json`, and `engine-final-hashes.txt`.
+
+Focused Solo PHPUnit: 16 tests / 142 assertions. The lead independently ran the final affected native PHP gate: 150 tests / 2,051 assertions. These are local source/fixture checks. The independent SQL status-reader test was run by the lead in its restricted temporary test database; this owner did not access a database. No installed host, provider, game, audio, or archive test occurred. Native UI and Department consumer checks plus the final independent original-promise review remain open; this source increment is not an installable release.
+
+### Solo production delivery hold — wave4
+
+- [x] Correct supersession recovery: only an exact prepublication pending document with no `lines` or `completions` fields is a definite supersession failure; published plans with missing/empty completion evidence stay unresolved for delayed exact completion.
+- [x] Remove fresh Solo production dispatch registration because stock Director singleton presentation targets the Player; preserve harmless Solo staging, existing operation reconciliation, and Pair/Group/Free registration.
+- [x] Add a production Plugin-route regression: fresh Solo returns 503 `spoken_submit_unavailable`, status capability is false, no turn is reserved, and no game/core service is called.
+- [x] Export the actual route DTO separately from historical experimental fake-dispatcher receipts; keep old `solo-dto-producer.json` immutable.
+- [x] Run the affected native PHP gate: **153 tests / 2,097 assertions**, exit 0, empty stderr. Raw files: `tasks/chim4-solo-restoration/astra-wave4-native-gate.*`.
+- [x] Write the scoped CHIM neutral-presentation handoff: `tasks/chim4-solo-restoration/core-neutral-delivery-handoff.md`.
+- [ ] CHIM core must add and verify an explicit neutral singleton presentation capability before PCV may register fresh Solo dispatch.
+- [ ] Recheck native UI and Department against the wave4 production hold DTO, then complete the original-promise review. Do not treat the old fake-dispatcher DTO as current production capability.
+
+#### Wave4 review
+
+The actual registered Plugin route was captured from a focused PHPUnit fixture and returns `spoken_submit_unavailable`, `soloDirectorSubmit=false`, and no turn. The test uses in-memory mocks and is not a live-host or gameplay test. The current supersession predicate is in-memory tested only; the prior restricted SQL run used an earlier reader hash and does not establish the current predicate. The production feature remains held until the neutral client presentation capability exists. Current evidence and hashes are in `tasks/chim4-solo-restoration/engine-integration-report.md` and `engine-final-hashes-wave4.txt`.
+
+### Native fixed-Solo replacement — current source checkpoint
+
+The preceding Director hold and its unchecked gates are historical to that abandoned route, not current fixed-speech prerequisites. The separate original-promise review found a smaller native fixed-speech composition; neutral Director presentation is not required for the accepted Solo promise. See `tasks/chim4-solo-restoration/astra-original-promise-review.md`. Lead owns this current checklist; owners keep their bounded reports separately.
+
+- [x] Prove the first native transaction increment: current-xact exact queue discovery, real second-connection precommit invisibility, native worker once to a synthetic sink, and atomic queue/receipt rollback. Lead executed the reviewed private fixture and verified shutdown; raw evidence is under `pcv-fixed-say-proof-20261228`.
+- [x] Close the tested production queue boundary: the actual frozen queuer passed synthetic session change during voice preparation, native stale-session drop after commit, and transaction-scoped serialization through commit. Lead verified original output, before/after hashes and guarded shutdown. Full host/model/TTS/game/audio remain outside this proof.
+- [x] Freeze the smallest public-API context/prompt and fixed-Solo DTO contracts. Lead accepted the pure helper at `43f0434d` after the JSON-whitespace correction (4 tests / 158 assertions). The async producer and paired consumers are recorded in the lead ledger; the queue proof is closed above.
+- [x] Implement fixed Solo through the public APIs after the source/proof gate; keep Pair/Group/Free, exact retry, Pause/End and late scoped recovery intact. Local registration now enables the fixed capability. Lead inspected the activation diff and actual registration fixture output: 40 tests / 675 assertions, exit 0. This is a local candidate, not an installable release.
+- [x] Update native UI and coordinate Department against the actual new capability/DTO only after the producer contract is verified. Native UI final focused refusal checks pass 3/3; Department accepted the complete frozen service/worker pairing within its in-memory scope. Older consumers remain staged. No consumer package or pin changed.
+- [x] Run the smallest decisive checks and obtain a NEW blind Astra Max engineering review. Return confirmed PCV defects to the same owners and reviewer; those bounded corrections are closed. The overall review remains HOLD on the separately owned native Pair publication dependency.
+- [ ] After engineering clearance, obtain a DIFFERENT NEW Astra Max original-promise review. Do not call a hold or a test double a restored reflection; iterate with the responsible owners until the accepted promise is met.
+- [x] Record final evidence and limitations in `fixed-solo-proof/lead-final-review.md` and the 36-file closeout ledger. Keep core, SHARMAT, Mind Poisoning, live/installed files, packages and pins unchanged.
+
+Current closeout boundary after the user's duration correction: finish the already-reproduced foreign-POST scope/fence fix; verify its three negative cases, legitimate fresh GET reset and affected receipt controls with the same reviewer; then deliver the local implementation and the explicit native Core publication HOLD. No broader audit, new features or repeated unaffected suites. The second original-promise gate stays pending while the engineering gate is blocked; do not imply clearance.
+
+Closeout: nine focused UI cases and the same Astra's unchanged six-combination probe passed on frozen source `eaf0f1a1`. No objection remains for the confirmed foreign-POST PCV correction. Complete engineering sign-off stays HOLD on the Core publication guard, so the separate original-promise gate remains pending. User-facing guide and evidence record updated. No further testing or audit is needed for this bounded handoff.
+
+## CHIM 4 clean rebuild (Option C) — 2026-12-28
+
+Replace the over-engineered ~6,400-line CHIM 4 candidate with a clean, idiomatic CHIM `v4.0.0-beta.1` plugin using public CHIM 4 APIs, ring-buffered state (no `journal_full` ceiling), resilient Solo reflection parsing, automatic Pair/Group/Free turn cycling, and shared in-game + web UI.
+
+- [x] Clean CHIM 4 plugin implementation (`plugin.json`, `src/`, `ingame/`, `web/`).
+- [x] Update `tools/chim4/package.py` to include `web/` and update `chim4/README.md`.
+- [x] Replace obsolete mock tests in `tests/chim4/` with focused behavior-bearing PHPUnit + Node tests.
+- [x] Verify LF-only UTF-8, PHP 8.4 lint, real CHIM 4 `ManifestReader`, PHPUnit, Node UI tests, and build fresh MO2 ZIP in `artifacts/chim4-beta1-clean/`.
+- [x] Preserve legacy `server/`, old `artifacts/chim4-beta1-candidate/`, and pinned CHIM 4 checkout unchanged.
+
+### Review
+
+Clean CHIM 4 rebuild verified: LF-only UTF-8 passed, all 7 PHP files pass `php -l` under PHP 8.4.29, real CHIM 4 `ManifestReader` accepted `plugin.json` (6 hooks, 1 worker, `suggests: {"mind-poisoning":"^0.2.0"}`, `web/index.php`, `ingame/index.html`), PHPUnit passed 13/13 tests (412 assertions), Node UI tests passed 2/2, and `tools/chim4/package.py` built and verified `artifacts/chim4-beta1-clean/private-conversation-0.2.0-beta.1-chim4.zip` (12 members, 109,027 bytes, SHA-256 `9ecda807ad683b7dbc3773ef9aa182ba25d7b0f9e9d2354c9a78d624f1ed9f08`). Added Solo Pause/End cancellation (before claim and immediately before `game()->say()`), a 16-entry `recentRequestIds` deduplication ring buffer, and optional Mind Poisoning `reflection->evaluateReflection()` integration after `game()->say()` succeeds (graceful fallback if absent/disabled/throwing); left Department compatibility to Department's author. Legacy `server/` has 0 changes and the old archived ZIP retains SHA-256 `48abb7919d1797139bd26f113dae9ba50f999229ddd5c2251abeaadf553bec70`. Live CHIM 4 + Skyrim LLM/TTS/audio verification remains pending.
+
