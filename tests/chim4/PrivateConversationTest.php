@@ -22,6 +22,7 @@ use Chim\Managers\PluginManager\Api\VisionService;
 use Chim\Managers\PluginManager\Api\WorkerLimits;
 use Chim\Managers\PluginManager\Api\WorkerReport;
 use Chim\Managers\PluginManager\ManifestReader;
+use Chim\Managers\PluginManager\VersionConstraint;
 use Chim\Workers\WorkerInterface;
 use PHPUnit\Framework\TestCase;
 use PrivateConversation\Plugin;
@@ -47,7 +48,11 @@ final class PrivateConversationTest extends TestCase
         self::assertSame('0.2.0-beta.1', $manifest->version);
         self::assertSame('ingame/index.html', $manifest->ingamePage);
         self::assertSame('index.php', $manifest->page['url'] ?? null);
-        self::assertSame(['mind-poisoning' => '^0.2.0'], $manifest->suggests);
+        self::assertSame(['mind-poisoning' => '^0.2.0-beta.1'], $manifest->suggests);
+        $mpConstraint = VersionConstraint::parse($manifest->suggests['mind-poisoning']);
+        self::assertTrue($mpConstraint->allows('0.2.0-beta.1'));
+        self::assertTrue($mpConstraint->allows('0.2.0'));
+        self::assertFalse($mpConstraint->allows('0.3.0'));
         self::assertArrayHasKey(SoloWorker::NAME, $manifest->workerIntervals);
 
         $context = new TestPluginContext();

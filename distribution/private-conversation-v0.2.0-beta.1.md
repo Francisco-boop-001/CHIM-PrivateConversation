@@ -31,7 +31,7 @@ Keep one active copy. Do not install `0.1.25` into a CHIM 4 server.
 
 ## Optional Mind Poisoning integration
 
-If **Mind Poisoning** `0.2.0-beta.1` (CHIM 4) is installed and enabled (`"suggests": {"mind-poisoning": "^0.2.0"}`), PCV hands each spoken Solo reflection to `reflection->evaluateReflection(...)` right after `game()->say()` succeeds—no Director Mode required. If Mind Poisoning is absent, disabled, or throws, Solo speech still completes normally.
+If [**Mind Poisoning `0.2.0-beta.1`**](https://github.com/Francisco-boop-001/CHIM-MindPoisoning/releases/tag/mind_poisoning-v0.2.0-beta.1) (CHIM 4) is installed and enabled (`"suggests": {"mind-poisoning": "^0.2.0-beta.1"}`), PCV hands each spoken Solo reflection to `reflection->evaluateReflection(...)` right after `game()->say()` succeeds—no Director Mode required. If Mind Poisoning is absent, disabled, or throws, Solo speech still completes normally.
 
 ## Limits & verification status
 

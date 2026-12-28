@@ -12,7 +12,7 @@
   "api": "^1.0.0",
   "php": "^8.4.1",
   "suggests": {
-    "mind-poisoning": "^0.2.0"
+    "mind-poisoning": "^0.2.0-beta.1"
   },
   "description": "Stage private Solo reflections and bounded Pair, Group, or Free conversations among nearby NPCs.",
   "entry": "PrivateConversation\\Plugin",
